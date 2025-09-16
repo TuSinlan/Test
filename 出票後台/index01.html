@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>示範用出票系統</title>
+        <link rel="icon" href="./images/TitleIcon.png" type="image/x-icon" /> 
+
+        <!-- CSS -->
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/customer.css" rel="stylesheet">
+        <link href="css/daterangepicker.min.css" rel="stylesheet"/>
+
+        <!-- JS -->
+        <script type="text/javascript" src="Scripts/jquery-1.11.2.min.js"></script>
+        <script type="text/javascript" src="scripts/jquery.blockUI.js"></script>
+        <script type="text/javascript" src="Scripts/jqthumb.js"></script>
+        <script type="text/javascript" src="Scripts/bootstrap.min.js"></script>
+        <script type="text/javascript" src="Scripts/customer.js"></script>
+        <script type="text/javascript" src="Scripts/moment.min.js"></script>
+        <script type="text/javascript" src="Scripts/daterangepicker.min.js"></script>
+    </head>
+
+    <body>
+        <div class="container-fluid">
+            <main>
+                <!-- 標題列 -->
+                <div class="row PageTitleRow">
+                    <div class="col-xs-10 col-md-11 PageTitleText">
+                        <img class="PageTitleImg" src="./images/TitleIcon.png">
+                        <span>示範用出票系統</span>
+                    </div>
+                    <div class="col-xs-2 col-md-1 PageTitleText">
+                        <input class="PageTitleOutBtn" type="button" value="登出"/>
+                    </div>
+                </div>
+
+                <!-- 搜尋列 -->
+                <div class="row SerBarRow">
+                    <div class="col-xs-12 col-md-12 SerBarText">
+                        <span>開船日期：</span>
+                        <select class="SerBarInput" id="date_SailingDate">
+                            <!-- <option value="0000-00-00">0000-00-00</option> -->
+                            <option value="2025-04-03">2025-04-03</option>
+                        </select>
+                        <input class="SerBarBtn_Ser" type="button" value="搜尋 ▶️" onclick="ShowBoatInfo();"/> 
+                    </div>
+                </div>
+
+                <!-- 資料列 -->
+                <div class="row InfoTableRow">
+                    <div class="col-xs-12 col-md-12 InfoTableText">
+                        <table class="table table-hover BoatInfoTable">
+                            <thead class="BoatInfoThead" id="BoatInfoThead">
+                                <tr>
+                                    <th>序</th>
+                                    <th>船班編號</th>
+                                    <th>船名</th>
+                                    <th>船班航線</th>
+                                    <th>出發日期</th>
+                                    <th>船班時間</th>
+                                    <th>已售人數</th>
+                                    <th>剩餘人數</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="BoatInfoTbody">
+                                <!-- <tr>
+                                    <td>#_Seq#</td>
+                                    <td>#_BoatNo#</td>
+                                    <td>#_BoatName#</td>
+                                    <td>#_BoatRouteSite#</td>
+                                    <td>#_BoatSailingDate#</td>
+                                    <td>#_BoatSailingTime#</td>
+                                    <td>#_SoldQty#</td>
+                                    <td>#_AvailQty#</td>
+                                    <td><input class="SerBarBtn_Ser" type="button" value="查看乘客明細" onclick="window.location.href='index02.html?boatId=#_BoatNo#';"></td>
+                                </tr> -->
+                                <tr>
+                                    <td colspan="9">請按搜尋鈕查詢資料</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+            <footer>
+                <input class="BacktoTOPbtn" type="button" onclick="backtotop()">
+            </footer>
+        </div>
+
+
+
+    <script>
+        // 頁面載入
+        $(document).ready(function () {
+            LoadTmpt();
+            //setDateDefault(); //預設下拉選單選項+
+            //DefaultInfo(); // 測試用資料，正式可刪
+        });
+
+        // 讀取各種範本 & 設定全域變數
+        function LoadTmpt() {
+            window.BITTmpt = LoadTextFile("html/BoatInfoTbody.html");
+        }
+
+        // 預設下拉選單選項(開船日期)
+        function setDateDefault(){
+            const today = new Date();
+
+            // 清空原本選項
+            $("#date_SailingDate").empty();
+
+            // 日期範圍: 前兩天 ~ 後兩天
+            for (let offset = 0; offset <= 2; offset++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + offset);
+
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, "0");
+                const dd = String(date.getDate()).padStart(2, "0");
+                const dateStr = `${yyyy}-${mm}-${dd}`;
+
+                // 選取當天
+                const selected = (offset === 0) ? "selected" : "";
+                $("#date_SailingDate").append(
+                    `<option value="${dateStr}" ${selected}>${dateStr}</option>`
+                );
+            }
+        }
+
+        //搜尋船班
+        function ShowBoatInfo(){
+            blockUI();
+            //取得開船日期
+            const date_SailingDate = ($("#date_SailingDate").val() || "").replace(/-/g,"");
+            // 用開船時間查詢資料並帶入
+            GetBoatInfo("1001225", date_SailingDate, function() {
+                if (window.RagicBoatInfoList && window.RagicBoatInfoList.length > 0) {
+                    // 有資料就照原本流程
+                    $("#BoatInfoTbody").html(CombineTmptData(window.RagicBoatInfoList, window.BITTmpt));
+                } else {
+                    // 沒資料時顯示提示列
+                    $("#BoatInfoTbody").html(`
+                        <tr style="height: 30px;">
+                            <td colspan="9" style="text-align: center; vertical-align: middle;">
+                                無資料，或請搜尋其他資料
+                            </td>
+                        </tr>
+                    `);
+                }
+                unblockUI();
+            });
+        }
+
+        // 測試用資料，正式可刪
+        function DefaultInfo(){
+            // window.RagicBoatInfoList = [
+            //     {
+            //         Seq: 1,
+            //         BoatNo: "A1234",
+            //         BoatName: "太陽號",
+            //         BoatRouteSite: "台東 → 蘭嶼",
+            //         BoatSailingDate: "2025-09-01",
+            //         BoatSailingTime: "07:00",
+            //         SoldQty: 20,
+            //         AvailQty: 31
+            //     },
+            //     {
+            //         Seq: 2,
+            //         BoatNo: "B5678",
+            //         BoatName: "海鷗號",
+            //         BoatRouteSite: "蘭嶼 → 台東",
+            //         BoatSailingDate: "2025-09-01",
+            //         BoatSailingTime: "15:30",
+            //         SoldQty: 18,
+            //         AvailQty: 22
+            //     }
+            // ];
+
+            // window.BITTmpt = `
+            //     <tr>
+            //         <td>#_Seq#</td>
+            //         <td>#_BoatNo#</td>
+            //         <td>#_BoatName#</td>
+            //         <td>#_BoatRouteSite#</td>
+            //         <td>#_BoatSailingDate#</td>
+            //         <td>#_BoatSailingTime#</td>
+            //         <td>#_SoldQty#</td>
+            //         <td>#_AvailQty#</td>
+            //         <td><input class="SerBarBtn_Ser" type="button" value="查看乘客明細" onclick="window.location.href='index02.html?boatId=#_BoatNo#';"></td>
+            //     </tr>
+            //     `;
+        }
+    </script>
+
+    </body>
+
+</html>

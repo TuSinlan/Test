@@ -1,0 +1,24 @@
+<tr>
+    <td>#_OrderNo#</td>
+    <td>#_OrderAgent#</td>
+    <td>#_OrderName#</td>
+    <td>
+        <select class="OrderTableSelect" id="TicketStatus">
+            <[[option value="NO"]] [[selected *0=#_TicketStatus#*]]>未取票</option>
+            <[[option value="YES"]] [[selected *1=#_TicketStatus#*]]>已取票</option>
+        </select>
+    </td>
+    <td>
+        <select class="OrderTableSelect" id="OrderPayMethod">
+            <option value="現金">現金</option>
+            <option value="信用卡">信用卡</option>
+        </select>
+    </td> #_OrderPayMethod#
+    <td>#_OrderOtherInfo#</td>
+    <td>#_PrintsReps#</td>
+    <td>#_OrderTot#元</td>
+    <td>#_OrderPayTot#元</td>
+    [[<td ]][[class="OrderTableTEXT1" *0!=#_OrderPayBal#*]]>#_OrderPayBal#元</td>
+    <td>#_TicketReps#張</td>
+    <td><input class="SerBarBtn_Ser" type="button" value="列印" onclick="ShowTicketInfo('#_OrderNo#');"/></td>
+</tr>

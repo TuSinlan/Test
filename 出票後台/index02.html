@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>示範用出票系統</title>
+        <link rel="icon" href="./images/TitleIcon.png" type="image/x-icon" /> 
+
+        <!-- CSS -->
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/customer.css" rel="stylesheet">
+        <link href="css/daterangepicker.min.css" rel="stylesheet"/>
+
+        <!-- JS -->
+        <script type="text/javascript" src="Scripts/jquery-1.11.2.min.js"></script>
+        <script type="text/javascript" src="scripts/jquery.blockUI.js"></script>
+        <script type="text/javascript" src="Scripts/jqthumb.js"></script>
+        <script type="text/javascript" src="Scripts/bootstrap.min.js"></script>
+        <script type="text/javascript" src="Scripts/customer.js"></script>
+        <script type="text/javascript" src="Scripts/moment.min.js"></script>
+        <script type="text/javascript" src="Scripts/daterangepicker.min.js"></script>
+    </head>
+
+    <body>
+        <div class="container-fluid">
+            <main id="normalContent">
+                <!-- 標題列 -->
+                <div class="row PageTitleRow">
+                    <div class="col-xs-10 col-md-11 PageTitleText">
+                        <img class="PageTitleImg" src="./images/TitleIcon.png">
+                        <span>示範用出票系統</span>
+                    </div>
+                    <div class="col-xs-2 col-md-1 PageTitleText">
+                        <input class="PageTitleOutBtn" type="button" value="登出"/>
+                    </div>
+                </div>
+
+                <!-- 搜尋列 -->
+                <div class="row SerBarRow">
+                    <div class="col-xs-12 col-md-12 BoatInfoTitleText">
+                        <span class="col-xs-8 col-md-12" id="TEXT_BoatInfo"></span>
+                        <input class="SerBarBtn_Ser" type="button" value="回上頁 ⏏️" onclick="window.location.href='index01.html';"/> 
+                    </div>
+                </div>
+
+                <!-- 資料列 -->
+                <div class="row InfoTableRow">
+                    <div class="col-xs-12 col-md-12 InfoTableText">
+                        <table class="table table-hover OrderInfoTable">
+                            <thead class="BoatInfoThead" id="OrderInfoThead">
+                                <tr>
+                                    <th>訂單編號</th>
+                                    <th>業者</th>
+                                    <th>訂購人姓名</th>
+                                    <th>取票狀態</th>
+                                    <th>付款方式</th>
+                                    <th>其他航程</th>
+                                    <th>列印次數</th>
+                                    <th>訂單金額</th>
+                                    <th>付款金額</th>
+                                    <th>待付金額</th>
+                                    <th>票數</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="OrderInfoTbody">
+                                <!-- <tr>
+                                    <td>#_OrderNo#</td>
+                                    <td>#_OrderAgent#</td>
+                                    <td>#_OrderName#</td>
+                                    <td>#_TicketStatus#</td>
+                                    <td>#_OrderPayMethod#</td>
+                                    <td>#_OrderOtherInfo#</td>
+                                    <td>#_PrintsReps#</td>
+                                    <td>#_OrderTot#</td>
+                                    <td>#_OrderPayTot#</td>
+                                    <td>#_OrderPayBal#</td>
+                                    <td>#_TicketReps#</td>
+                                    <td><input class="SerBarBtn_Ser" type="button" value="列印"/></td>
+                                </tr> -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- 列印頁 -->
+            <main class="row printContent" id="printContent">
+                <div class="col-xs-12 col-md-12 printRow" id="TicketPaper">
+                    <!-- <div>
+                        本票券僅限當天當班次使用<br>
+                        示範用出票系統股份有限公司(存根聯)<br>
+                        【⾦星客輪】<br>
+                        全票 3000元(票⾯價)<br>
+                        全票 2300元(優惠價)<br>
+                        航程:後壁湖→蘭嶼→後壁湖<br>
+                        去程⽇期:2025-08-29 07:00<br>
+                        回程⽇期:2025-09-01 09:30<br>
+                        旅客姓名:林珈豐<br>
+                        ⾝分證字號:T124****27<br>
+                        船票序號:68a68a7445691<br>
+                    </div>
+                    <div class="page-break"></div>
+                    <div>
+                        驗票⽤勿⾃⾏撕毀<br>
+                        全票(回程聯)<br>
+                        綠島之星3號<br>
+                        2025-09-01 09:30<br>
+                        航程:蘭嶼→後壁湖<br>
+                        船票序號:68a68a7445691<br>
+                    </div> -->
+                </div>
+            </main>
+
+            <footer>
+                <input class="BacktoTOPbtn" type="button" onclick="backtotop()">
+            </footer>
+        </div>
+
+
+        <script>
+            // 頁面載入
+            $(document).ready(function () {
+                LoadTmpt();
+                blockUI();
+
+                //DefaultInfo() //引用預設資料(測試用資料，正式可刪)
+                ShowOrderInfo() //顯示訂單資料
+                
+            });
+
+            // 讀取各種範本 & 設定全域變數
+            function LoadTmpt() {
+                window.OITTmpt = LoadTextFile("html/OrderInfoTbody.html");
+                window.TPMTmpt = LoadTextFile("html/TicketPaperMain.html");
+                window.TPITmpt = LoadTextFile("html/TicketPaperItem.html");
+            }
+
+            function ShowOrderInfo(){
+                // 取得 boatId
+                const urlParams = new URLSearchParams(window.location.search);
+                const boatId = urlParams.get('boatId');
+                // 呼叫API並帶入船班資訊
+                GetBoatInfo("3000606", boatId, function() {  //用航班3000606查詢
+                    const TEXT_BoatInfo = window.RagicBoatInfoList[0].BoatSailingDate+ "　"+ window.RagicBoatInfoList[0].BoatSailingTime+ "　"+ 
+                    window.RagicBoatInfoList[0].BoatRouteSite+ "　"+ window.RagicBoatInfoList[0].BoatName
+                    $("#TEXT_BoatInfo").html(TEXT_BoatInfo)
+                });
+                // 呼叫API並帶入乘客資訊
+                GetOrderInfo(boatId, function() {
+                    if (window.RagicOrderInfoList && window.RagicOrderInfoList.length > 0) {
+                        // 有資料就照原本流程
+                        $("#OrderInfoTbody").html(CombineTmptData(window.RagicOrderInfoList, window.OITTmpt));
+                    } else {
+                        // 沒資料時顯示提示列
+                        $("#OrderInfoTbody").html(`
+                            <tr style="height: 30px;">
+                                <td colspan="12" style="text-align: center; vertical-align: middle;">
+                                    無資料，請重新按搜尋資料
+                                </td>
+                            </tr>
+                        `);
+                    }
+                    unblockUI();
+                });
+            }
+
+            function ShowTicketInfo(OrderNo){
+                GetTicketInfo(OrderNo, function() {
+                    $("#TicketPaper").html(CombineTmptData(window.RagicTicketInfoList, window.TPMTmpt).replace(/(<div class="page-break"><\/div>)(?![\s\S]*<div class="page-break"><\/div>)/, ""));
+                    console.log("TicketPaper:"+ $("#TicketPaper").html())
+                    window.print();
+                });
+            }
+
+            // 測試用資料，正式可刪
+            function DefaultInfo(){
+                // window.RagicBoatInfoList = [
+                //     {
+                //         Seq: 1,
+                //         BoatNo: "A1234",
+                //         BoatName: "太陽號",
+                //         BoatRouteSite: "台東 → 蘭嶼",
+                //         BoatSailingDate: "2025-09-01",
+                //         BoatSailingTime: "07:00",
+                //         SoldQty: 20,
+                //         AvailQty: 31
+                //     }
+                // ];
+                // window.RagicTicketInfoList = [
+                //     {
+                //         OrderNo: "T001",
+                //         OrderAgent: "OO旅行社",
+                //         OrderName: "陳小明",
+                //         TicketStatus: "未取票",
+                //         OrderPayMethod: "信用卡",
+                //         OrderOtherInfo: "無",
+                //         PrintsReps: 1,
+                //         OrderTot: '1200元',
+                //         OrderPayTot: '1200元',
+                //         OrderPayBal: '0元',
+                //         TicketReps: '1張'
+                //     },
+                //     {
+                //         OrderNo: "T002",
+                //         OrderAgent: "XX旅行社",
+                //         OrderName: "張小美",
+                //         TicketStatus: "未取票",
+                //         OrderPayMethod: "現金",
+                //         OrderOtherInfo: "來回票",
+                //         PrintsReps: 0,
+                //         OrderTot: '3000元',
+                //         OrderPayTot: '1500元',
+                //         OrderPayBal: '1500元',
+                //         TicketReps: '1張'
+                //     }
+                // ];
+
+                // window.OITTmpt = `
+                //     <tr>
+                //         <td>#_OrderNo#</td>
+                //         <td>#_OrderAgent#</td>
+                //         <td>#_OrderName#</td>
+                //         <td><select class="OrderTableSelect"><option value="未取票">未取票</option><option value="已取票">已取票</option></select></td>
+                //         <td><select class="OrderTableSelect"><option value="現金">現金</option><option value="信用卡">信用卡</option></select></td>
+                //         <td>#_OrderOtherInfo#</td>
+                //         <td>#_PrintsReps#</td>
+                //         <td>#_OrderTot#</td>
+                //         <td>#_OrderPayTot#</td>
+                //         <td>#_OrderPayBal#</td>
+                //         <td>#_TicketReps#</td>
+                //         <td><input class="SerBarBtn_Ser" type="button" value="列印" onclick="ShowTicketInfo('#_OrderNo#');"/></td>
+                //     </tr>
+                //     `;
+            }
+        </script>
+
+    </body>
+
+</html>
